@@ -3,6 +3,7 @@ import { getCurrentUser } from "../../../../../lib/auth";
 import { createBooking } from "../../../../../lib/bookings";
 import { estimateRepair } from "../../../../../lib/pricing";
 import { resolvePickupLocation } from "../../../../../lib/locations";
+import { addNotification } from "../../../../../lib/notifications";
 
 export async function POST(request) {
   try {
@@ -23,6 +24,7 @@ export async function POST(request) {
     const order = await orderResponse.json();
     if (!orderResponse.ok) { console.error("Razorpay order failed:", order.error?.description || order.status); return NextResponse.json({ error: "Razorpay could not create the payment order." }, { status: 502 }); }
     const booking = await createBooking({ user, device: String(body.device), issue: String(body.issue), date: String(body.date), time: String(body.time || "Flexible"), repairType: String(body.repairType || "other"), estimatedAmount: estimate, paymentMethod: "Razorpay", paymentStatus: "Payment pending", razorpayOrderId: order.id, pickupLocation });
+    await addNotification({ recipient: "admin", type: "booking", bookingId: booking._id, message: `${user.name} booked a repair for ${booking.device}.` });
     return NextResponse.json({ keyId, amount: order.amount, currency: order.currency, orderId: order.id, bookingId: booking._id, name: user.name, email: user.email });
   } catch (error) {
     console.error("Could not create Razorpay order:", error);
