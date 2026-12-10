@@ -1,0 +1,49 @@
+.dashboard-actions,.admin-header-actions{display:flex;align-items:center;gap:16px}
+.admin-header-actions{flex-direction:column;align-items:flex-end}
+.notification-wrap{position:relative;z-index:20}
+.notification-button{display:inline-flex;align-items:center;gap:8px;padding:11px 14px;border:1px solid #dce3da;border-radius:9px;background:#fff;color:#315744;font-size:11px;font-weight:700;cursor:pointer}
+.notification-button>span{font-size:17px}
+.notification-button b{display:grid;place-items:center;min-width:19px;height:19px;padding-inline:5px;border-radius:20px;background:#e97855;color:white;font-size:9px}
+.notification-popover{position:absolute;top:calc(100% + 9px);right:0;width:min(350px,calc(100vw - 36px));max-height:390px;overflow:auto;border:1px solid var(--line);border-radius:13px;background:white;box-shadow:0 18px 50px rgba(29,55,41,.16)}
+.notification-heading{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:15px 16px;border-bottom:1px solid var(--line);background:#fff;color:var(--ink);font-size:12px}
+.notification-heading small,.notification-item small{color:#849087;font-size:9px}
+.notification-item{display:grid;width:100%;gap:6px;padding:13px 16px;border:0;border-bottom:1px solid #f0f1ec;background:white;text-align:left;color:#526158;font-size:11px;line-height:1.5;cursor:pointer}
+.notification-item.unread{background:#f3f8ef;color:#234c38;font-weight:700}
+.notification-empty{margin:0;padding:16px;color:#879188;font-size:11px}
+.notification-item:hover{background:#f7f9f4}
+.faq-panel{margin-top:24px}
+.faq-form{display:grid;gap:9px;margin-bottom:18px}
+.faq-form label,.rating-form>label{color:#34473a;font-size:11px;font-weight:700}
+.faq-form textarea,.rating-form textarea{width:100%;resize:vertical;padding:12px 13px;border:1px solid #e2e8df;border-radius:9px;outline:none;background:#fcfdfa;color:#23372a;font:inherit;font-size:11px;line-height:1.6}
+.faq-form textarea:focus,.rating-form textarea:focus{border-color:#78a27c;box-shadow:0 0 0 3px rgba(72,130,84,.1)}
+.faq-form .button{justify-self:start;min-width:140px}
+.faq-success,.rating-success{color:#28764b;font-size:10px}
+.faq-list{display:grid;gap:12px}
+.faq-item{padding:15px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.faq-item p{margin:0}
+.faq-question,.faq-answer{display:grid;gap:6px;color:#536157;font-size:11px;line-height:1.65;white-space:pre-wrap}
+.faq-question strong,.faq-answer strong{font-size:9px;letter-spacing:.5px;text-transform:uppercase}
+.faq-question strong{color:#829086}
+.faq-answer{margin-top:11px!important;padding:11px 12px;border-radius:8px}
+.faq-answer.answered{background:#f0f7ed;color:#315a3d}
+.faq-answer.answered strong{color:#42764b}
+.faq-answer.pending{background:#f6f7f2;color:#78847c}
+.faq-answer.pending strong{color:#888f81}
+.faq-customer{display:grid;gap:3px;margin-bottom:11px}
+.faq-customer strong{color:#273a2d;font-size:11px}
+.faq-customer small,.faq-muted{color:#8a958c;font-size:10px}
+.faq-muted{margin:12px 0}
+.admin-faq-item .faq-form{margin:12px 0 0}
+.admin-faq-item .faq-form .button{min-width:130px}
+.rating-form{display:grid;gap:8px;max-width:420px;margin-top:15px;padding:13px;border:1px solid var(--line);border-radius:10px;background:#fbfcf8}
+.rating-stars{display:flex;gap:4px}
+.rating-stars button{padding:0 2px;border:0;background:transparent;color:#c9cec4;font-size:24px;line-height:1.1;cursor:pointer}
+.rating-stars button.selected{color:#e7ad34}
+.rating-stars button:hover{transform:scale(1.12)}
+.rating-form textarea{font-size:10px}
+.rating-submit{justify-self:start;padding:10px 13px;font-size:10px}
+.rating-form small{font-size:9px}
+.rating-error{color:#bb4739}
+.saved-rating{display:grid;gap:5px;margin-top:12px;color:#dfa42e;font-size:15px}
+.saved-rating p{margin:0!important;color:#718077;font-size:10px;line-height:1.5}
+@media(max-width:650px){.dashboard-topline{flex-wrap:wrap}.dashboard-actions{width:100%;justify-content:space-between}.admin-header-actions{flex-direction:row;align-items:center}.notification-button{padding:9px 10px;font-size:9px}.notification-popover{right:-4px}.faq-panel{padding:17px 14px}.faq-item{padding:12px}.rating-form{padding:10px}.rating-stars button{font-size:22px}}

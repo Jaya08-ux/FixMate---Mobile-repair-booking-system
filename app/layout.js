@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./features.css";
 import Navbar from "../components/Navbar";
 
 export const metadata = {

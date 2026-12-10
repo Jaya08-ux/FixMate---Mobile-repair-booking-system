@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { changeBookingStatus, listBookings } from "../../../../lib/bookings";
+import { changeBookingStatus, getBookingById, rateCompletedBooking } from "../../../../lib/bookings";
 import { getCurrentUser } from "../../../../lib/auth";
 import { addNotification } from "../../../../lib/notifications";
 
@@ -13,11 +13,13 @@ export async function PATCH(request, { params }) {
     const { id } = await params;
     const { status } = await request.json();
     if (!allowedStatuses.includes(status)) return NextResponse.json({ error: "Invalid booking status." }, { status: 400 });
-    const allBookings = await listBookings({ role: "admin" });
-    const booking = allBookings.find((item) => item._id === id);
+    const booking = await getBookingById(id);
     const found = await changeBookingStatus(id, status);
     if (!found) return NextResponse.json({ error: "Booking not found." }, { status: 404 });
-    if (booking && booking.status !== status) await addNotification({ recipient: booking.email, bookingId: id, message: `Your repair status is now ${status}.` });
+    if (booking && booking.status !== status) {
+      const decision = status === "Confirmed" ? "approved" : status === "Cancelled" && booking.status === "Pending" ? "not approved" : status === "Cancelled" ? "cancelled" : `updated to ${status}`;
+      await addNotification({ recipient: booking.email, type: "booking-status", bookingId: id, message: `Your repair request was ${decision}.` });
+    }
     return NextResponse.json({ success: true, status });
   } catch (error) {
     console.error("Could not update booking:", error);
@@ -28,20 +30,17 @@ export async function PATCH(request, { params }) {
 export async function POST(request, { params }) {
   try {
     const user = await getCurrentUser();
-    if (!user || user.role !== "client") return NextResponse.json({ error: "Client sign-in required." }, { status: 403 });
+    if (!user || user.role !== "client") return NextResponse.json({ error: "Please sign in with a client account." }, { status: 403 });
     const { id } = await params;
     const { rating, review = "" } = await request.json();
-    if (!Number.isInteger(rating) || rating < 1 || rating > 5) return NextResponse.json({ error: "Choose a rating from 1 to 5." }, { status: 400 });
-    const { ObjectId } = await import("mongodb");
-    if (!ObjectId.isValid(id)) return NextResponse.json({ error: "Booking not found." }, { status: 404 });
-    const { getBookingsCollection } = await import("../../../../lib/db");
-    const col = await getBookingsCollection();
-    const result = await col.updateOne({ _id: new ObjectId(id), email: user.email, status: "Completed" }, { $set: { rating, review: String(review).slice(0, 500), ratedAt: new Date() } });
-    if (!result.matchedCount) return NextResponse.json({ error: "Only your completed bookings can be rated." }, { status: 400 });
-    await addNotification({ recipient: "admin", bookingId: id, message: `${user.name} rated a repair ${rating}/5.` });
-    return NextResponse.json({ success: true });
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) return NextResponse.json({ error: "Choose a rating from 1 to 5 stars." }, { status: 400 });
+    const cleanReview = String(review).trim().slice(0, 500);
+    const saved = await rateCompletedBooking({ id, user, rating, review: cleanReview });
+    if (!saved) return NextResponse.json({ error: "Only your completed repairs can be rated." }, { status: 400 });
+    await addNotification({ recipient: "admin", type: "rating", bookingId: id, message: `${user.name} rated a completed repair ${rating}/5.` });
+    return NextResponse.json({ success: true, rating, review: cleanReview });
   } catch (error) {
-    console.error("Could not save rating:", error);
-    return NextResponse.json({ error: "Could not save rating." }, { status: 500 });
+    console.error("Could not save repair rating:", error);
+    return NextResponse.json({ error: "Could not save your rating." }, { status: 500 });
   }
 }
