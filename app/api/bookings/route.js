@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createBooking, listBookings } from "../../../lib/bookings";
 import { getCurrentUser } from "../../../lib/auth";
+import { addNotification } from "../../../lib/notifications";
 
 export async function GET() {
   try {
@@ -24,6 +25,7 @@ export async function POST(request) {
       return NextResponse.json({ error: "Please complete all required fields." }, { status: 400 });
     }
     const booking = await createBooking({ user, device: String(body.device), issue: String(body.issue), date: String(body.date), time: String(body.time || "Flexible") });
+    await addNotification({ recipient: "admin", bookingId: booking._id, message: `${user.name} requested a repair for ${booking.device}.` });
     return NextResponse.json(booking, { status: 201 });
   } catch (error) {
     console.error("Could not create booking:", error);
