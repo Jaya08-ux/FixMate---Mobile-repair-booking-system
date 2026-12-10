@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -11,6 +11,10 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const isRegister = mode === "register";
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("mode") === "register") setMode("register");
+  }, []);
 
   function update(event) {
     setForm({ ...form, [event.target.name]: event.target.value });
@@ -28,7 +32,9 @@ export default function LoginPage() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not sign in");
-      router.push(data.user.role === "admin" ? "/admin/dashboard" : "/client/dashboard");
+      const requestedPath = new URLSearchParams(window.location.search).get("next");
+      const safePath = requestedPath?.startsWith("/") && !requestedPath.startsWith("//") ? requestedPath : null;
+      router.push(data.user.role === "admin" ? "/admin/dashboard" : safePath || "/client/dashboard");
       router.refresh();
     } catch (err) {
       setError(err.message);
